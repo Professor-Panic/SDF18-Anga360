@@ -1,7 +1,0 @@
-fastapi
-uvicorn
-psycopg[binary]
-PyJWT
-bcrypt
-python-dotenv
-fast-flights>=3,<4

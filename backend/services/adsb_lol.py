@@ -1,16 +1,4 @@
-"""adsb.lol: the FIRST source for live aircraft positions (OpenSky is the fallback, see opensky.py).
 
-Why first: adsb.lol is a free, open ADS-B network that answers cloud hosts like Render, and a
-callsign lookup is one small request instead of OpenSky's whole-region download.
-
-Everything here returns the same shape opensky.py produces, so the frontend can't tell which
-source answered:
-    { icao24, callsign, originCountry, longitude, latitude, altitude (m),
-      onGround, velocity (m/s), heading, verticalRate (m/s) }
-
-Optional env var:  ADSBLOL_API_KEY  (free key from adsb.lol: raises the daily limit; sent as x-api-key)
-Without a key the limit is about 500 requests per day per IP.
-"""
 
 import math
 import os
