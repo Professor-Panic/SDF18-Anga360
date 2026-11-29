@@ -1,0 +1,90 @@
+/* Phone layout for the navbar: layout only, no theme colours are set here */
+@media (max-width: 640px) {
+
+  /* Top bar: logo on the left, greeting and Log out on the right */
+  header.navbar {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 8px !important;
+    padding: 8px 16px !important;
+
+    /* These effects make "fixed" children stick to the header instead of the screen */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+    contain: none !important;
+  }
+
+  header.navbar .brand-logo {
+    height: 40px !important;
+    max-width: 130px !important;
+  }
+
+  header.navbar .navbar-right {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  header.navbar .navbar-greeting {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  header.navbar .navbar-right .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  /* The five links become a bar fixed to the bottom of the screen.
+     "inherit" copies whatever background your navbar already has. */
+  header.navbar .navbar-center {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 1000 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    background: inherit !important;
+    border-top: 1px solid rgba(128, 128, 128, 0.35) !important;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+    overflow: visible !important;
+    justify-content: stretch !important;
+  }
+
+  /* Remove the rounded pill so the links sit flat in the bar */
+  header.navbar .nav-links {
+    width: 100% !important;
+    gap: 0 !important;
+    justify-content: space-around !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  header.navbar .nav-item {
+    flex: 1 !important;
+    min-width: 0 !important;
+    min-height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 6px 2px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    text-decoration: none !important;
+    border-radius: 12px !important;
+  }
+
+  /* Leave room so the bottom bar never covers the end of a page */
+  .app-shell {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
