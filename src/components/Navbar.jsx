@@ -1,6 +1,8 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/authContext.js";
 import "../flight-search-compare/styles/anga360.css";
+import "../flight-search-compare/styles/navbar-phone.css";
+
 
 export default function Navbar({
   compareCount = 0,
