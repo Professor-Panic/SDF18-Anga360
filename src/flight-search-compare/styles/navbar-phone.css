@@ -1,4 +1,4 @@
-/* Phone layout for the navbar: layout only, no theme colours are set here */
+/* Phone layout for the navbar: layout only, apart from the solid bottom bar background */
 @media (max-width: 640px) {
 
   /* Top bar: logo on the left, greeting and Log out on the right */
@@ -37,7 +37,7 @@
   }
 
   /* The five links become a bar fixed to the bottom of the screen.
-     "inherit" copies whatever background your navbar already has. */
+     The background is solid black so page content never shows through it. */
   header.navbar .navbar-center {
     position: fixed !important;
     top: auto !important;
@@ -47,7 +47,7 @@
     z-index: 1000 !important;
     width: 100% !important;
     margin: 0 !important;
-    background: inherit !important;
+    background: black !important;
     border-top: 1px solid rgba(128, 128, 128, 0.35) !important;
     padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
     overflow: visible !important;
