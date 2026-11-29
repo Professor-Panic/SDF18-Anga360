@@ -547,10 +547,12 @@ body {
     gap: 12px;
     padding: 14px 20px;
   }
+
   .navbar-center {
     justify-content: flex-start;
     overflow-x: auto;
   }
+
   .details-grid,
   .search-layout {
     grid-template-columns: 1fr;
@@ -647,9 +649,10 @@ body {
   font-size: 12px;
   color: #94a3b8;
 }
+
 /* ---- round-trip cards: outbound and return in one card ---- */
 
-.trip-row + .trip-row {
+.trip-row+.trip-row {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border);
@@ -662,7 +665,7 @@ body {
   margin-top: 12px;
 }
 
-.trip-row-label + .route-row {
+.trip-row-label+.route-row {
   margin-top: 8px;
 }
 
@@ -686,11 +689,142 @@ body {
 }
 
 /* keep the two rows of a round-trip card lined up */
-.trip-row .route-row > div:nth-child(1),
-.trip-row .route-row > div:nth-child(3) {
+.trip-row .route-row>div:nth-child(1),
+.trip-row .route-row>div:nth-child(3) {
   min-width: 64px;
 }
 
-.trip-row .route-row > div:nth-child(2) {
+.trip-row .route-row>div:nth-child(2) {
   min-width: 110px;
+}
+
+/* ================================================
+   PHONE LAYOUT (layout only, no colour changes)
+   ================================================ */
+@media (max-width: 640px) {
+
+  /* Top bar: logo on the left, greeting and button on the right */
+  .navbar {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .brand-logo {
+    height: 40px;
+    max-width: 150px;
+  }
+
+  .navbar-right {
+    gap: 8px;
+  }
+
+  .navbar-right .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  /* Navigation links become a bar fixed at the bottom of the screen */
+  .navbar-center {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background: inherit;
+    border-top: 1px solid rgba(128, 128, 128, 0.35);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow: visible;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0;
+    justify-content: space-around;
+  }
+
+  .nav-item {
+    flex: 1;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 2px;
+    font-size: 12px;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  /* Leave room so the bottom bar never covers content */
+  .app-shell {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Page spacing */
+  .container {
+    padding: 20px 16px 40px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 16px;
+  }
+
+  .hero-banner h1 {
+    font-size: 19px;
+  }
+
+  /* Flight results stack instead of squeezing side by side */
+  .flight-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .route-row {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+
+  .line-bar {
+    width: 48px;
+  }
+
+  .return-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .summary-card,
+  .sidebar {
+    position: static;
+  }
+
+  /* Easy tapping, and no zoom-in on iPhones when typing */
+  .btn {
+    min-height: 44px;
+  }
+
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  /* Footer in one column */
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 28px 16px 24px;
+  }
+
+  .footer-bottom {
+    padding: 16px;
+  }
 }
