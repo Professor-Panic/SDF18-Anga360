@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
 import { useAuth } from "./authContext.js";
 
@@ -98,12 +98,7 @@ function LoginPage() {
 
       <p className="auth-footer">
         New to Anga360?{" "}
-        <button
-          type="button"
-          onClick={() => navigate("/register")}
-        >
-          Create an account
-        </button>
+        <Link to="/register">Create an account</Link>
       </p>
     </AuthLayout>
   );
