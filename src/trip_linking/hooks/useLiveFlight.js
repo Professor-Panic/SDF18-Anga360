@@ -55,6 +55,50 @@ function saveSeen(tripId, seen) {
   }
 }
 
+const trailKey = (tripId) => `anga_trail_${tripId}`;
+const MAX_TRAIL_POINTS = 600;
+const SEED_POINTS = 150;
+const MIN_STEP_DEG = 0.01;
+
+function loadTrail(tripId) {
+  try {
+    const trail = JSON.parse(localStorage.getItem(trailKey(tripId)));
+    return Array.isArray(trail) ? trail : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTrail(tripId, trail) {
+  try {
+    localStorage.setItem(trailKey(tripId), JSON.stringify(trail));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+function addToTrail(trail, point) {
+  const last = trail[trail.length - 1];
+  const moved = !last || Math.abs(last.lat - point.lat) >= MIN_STEP_DEG || Math.abs(last.lon - point.lon) >= MIN_STEP_DEG;
+  return moved ? [...trail, point].slice(-MAX_TRAIL_POINTS) : trail;
+}
+
+async function fetchPastTrack(icao24) {
+  const data = await getOpenSkyData({ icao24 }, "track");
+  const path = (Array.isArray(data?.path) ? data.path : []).filter(
+    (p) => p[1] !== null && p[2] !== null && !p[5]
+  );
+  const step = Math.max(1, Math.ceil(path.length / SEED_POINTS));
+  return path
+    .filter((_, i) => i % step === 0)
+    .map((p) => ({
+      lat: p[1],
+      lon: p[2],
+      altitudeFt: p[3] === null ? null : Math.round(p[3] * 3.281),
+      t: p[0] * 1000,
+    }));
+}
+
 // Where is this flight in its journey?
 //   "in_air" | "landed" | "not_departed" | "unknown" (not visible, and we can't tell why)
 function decidePhase(sample, seen, to) {
@@ -85,6 +129,9 @@ export function useLiveFlight({ tripId, flightNumber, originCode, destinationCod
   const [status, setStatus] = useState("searching");
   const [phase, setPhase] = useState(() => decidePhase(null, loadSeen(tripId), to));
   const seenRef = useRef(seen);
+  const [trail, setTrail] = useState(() => loadTrail(tripId));
+  const trailRef = useRef(trail);
+  const seededRef = useRef(false);
 
   useEffect(() => {
     if (!canSearch) return;
@@ -114,6 +161,13 @@ export function useLiveFlight({ tripId, flightNumber, originCode, destinationCod
           return;
         }
 
+        if (!plane.onGround && !trailRef.current.length && !seededRef.current && plane.icao24) {
+          seededRef.current = true;
+          const past = await fetchPastTrack(plane.icao24).catch(() => []);
+          if (stopped) return;
+          if (!trailRef.current.length) trailRef.current = past;
+        }
+
         const sample = {
           lat: plane.latitude,
           lon: plane.longitude,
@@ -129,6 +183,17 @@ export function useLiveFlight({ tripId, flightNumber, originCode, destinationCod
         };
         seenRef.current = nextSeen;
         saveSeen(tripId, nextSeen);
+
+        if (!sample.onGround) {
+          trailRef.current = addToTrail(trailRef.current, {
+            lat: sample.lat,
+            lon: sample.lon,
+            altitudeFt: sample.altitudeFt,
+            t: Date.now(),
+          });
+          saveTrail(tripId, trailRef.current);
+          setTrail(trailRef.current);
+        }
 
         setLive(sample);
         setSeen(nextSeen);
@@ -150,6 +215,6 @@ export function useLiveFlight({ tripId, flightNumber, originCode, destinationCod
   }, [canSearch, tripId, flightNumber, from, to]);
 
   return canSearch
-    ? { live, lastSeen: seen, status, phase }
-    : { live: null, lastSeen: seen, status: "idle", phase: decidePhase(null, seen, to) };
+    ? { live, lastSeen: seen, status, phase, trail }
+    : { live: null, lastSeen: seen, status: "idle", phase: decidePhase(null, seen, to), trail };
 }

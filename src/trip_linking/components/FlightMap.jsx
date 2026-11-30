@@ -41,7 +41,7 @@ export default function FlightMap({ trip, tracking, onSetFlightHidden }) {
   const isTraveller = trip.role === "traveller";
   // The traveller hid the plane from the picker-upper and driver (until the flight lands).
   const hiddenFromMe = trip.flightHidden && !isTraveller && !landed;
-  const { live: realLive, lastSeen, status } = tracking;
+  const { live: realLive, lastSeen, status, trail = [] } = tracking;
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState("");
 
@@ -104,9 +104,21 @@ export default function FlightMap({ trip, tracking, onSetFlightHidden }) {
     const added = [];
     const add = (options) => added.push(viewer.entities.add(options));
 
-    // Orange = flown so far, dashed gold = still to fly.
+    // Orange = flown so far (real path), dashed orange = unobserved start, dashed gold = still to fly.
+    const flown = hiddenFromMe ? [] : trail;
     if (from && to) {
-      if (plane || landed) {
+      if (flown.length) {
+        add({ polyline: { positions: arc(from, flown[0]), width: 2, material: dashed(Cesium.Color.ORANGE) } });
+        add({
+          polyline: {
+            positions: Cesium.Cartesian3.fromDegreesArrayHeights(
+              flown.flatMap((p) => [p.lon, p.lat, Math.min(13000, Math.max(0, (p.altitudeFt ?? 36000) * 0.3048))])
+            ),
+            width: 4,
+            material: Cesium.Color.ORANGE,
+          },
+        });
+      } else if (plane || landed) {
         add({ polyline: { positions: arc(from, plane || to), width: 4, material: Cesium.Color.ORANGE } });
       }
       if (!landed) {
@@ -166,7 +178,7 @@ export default function FlightMap({ trip, tracking, onSetFlightHidden }) {
     return () => {
       if (!viewer.isDestroyed()) added.forEach((entity) => viewer.entities.remove(entity));
     };
-  }, [trip.origin?.code, trip.destination?.code, trip.flightNumber, trip.shared, from, to, plane, landed]);
+  }, [trip.origin?.code, trip.destination?.code, trip.flightNumber, trip.shared, from, to, plane, landed, trail, hiddenFromMe]);
 
   // The first time the plane shows up, fly the camera to it so it is easy to spot.
   const hasFlownToPlane = useRef(false);
@@ -190,7 +202,7 @@ export default function FlightMap({ trip, tracking, onSetFlightHidden }) {
     });
   }
 
-  if (!TOKEN) return <Notice>Can't access the map at the moment at the moment.</Notice>;
+  if (!TOKEN) return <Notice>Can't access cesium at the moment.</Notice>;
 
   // Numbers shown under the globe.
   const km = live && to ? Math.round(distanceKm(live.lat, live.lon, to.lat, to.lon)) : null;

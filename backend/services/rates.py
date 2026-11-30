@@ -2,9 +2,8 @@
 
 import threading
 import time
-import urllib.error
 
-from .http_client import UpstreamError, request_json
+from .http_client import HTTPError, UpstreamError, request_json
 
 URL = "https://open.er-api.com/v6/latest/USD" 
 CACHE_SECONDS = 6 * 3600
@@ -28,7 +27,7 @@ def get_rates():
             rates = data["rates"]
             if data.get("result") != "success" or not rates.get("KES"):
                 raise ValueError("unexpected rates payload")
-        except (UpstreamError, urllib.error.HTTPError, KeyError, ValueError, TypeError, AttributeError) as e:
+        except (UpstreamError, HTTPError, KeyError, ValueError, TypeError, AttributeError) as e:
             print("Exchange-rate fetch failed:", e)
             _state["failed_at"] = now
             if _state["rates"]:  # keep serving the old rates, and try again in a minute

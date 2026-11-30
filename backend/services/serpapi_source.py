@@ -13,7 +13,7 @@ has return-leg options to pair with each outbound (src/api/flights.js: mapSerpFl
 """
 import os
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote, urlencode
+from requests.utils import quote
 
 from services.http_client import request_json
 
@@ -37,8 +37,7 @@ def _call(params):
     key = os.environ.get("SERPAPI_KEY")
     if not key:
         raise SerpApiUnavailable("SERPAPI_KEY is not set")
-    query = urlencode({**params, "engine": "google_flights", "api_key": key})
-    return request_json(f"{SERPAPI_URL}?{query}")
+    return request_json(SERPAPI_URL, params={**params, "engine": "google_flights", "api_key": key})
 
 
 def _reshape(raw, currency):

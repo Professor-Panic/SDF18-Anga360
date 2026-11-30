@@ -1,11 +1,9 @@
 import os
 import threading
 import time
-import urllib.error
-import urllib.parse
 from datetime import datetime, timezone
 
-from .http_client import UpstreamError, request_json
+from .http_client import HTTPError, UpstreamError, request_json
 
 BASE = os.getenv("AVIATIONSTACK_BASE_URL", "https://api.aviationstack.com/v1")
 CACHE_SECONDS = 900
@@ -87,10 +85,10 @@ def _shape(item):
 
 
 def _fetch(callsign):
-    params = urllib.parse.urlencode({"access_key": os.getenv("AVIATIONSTACK_API_KEY"), "flight_icao": callsign})
+    params = {"access_key": os.getenv("AVIATIONSTACK_API_KEY"), "flight_icao": callsign}
     try:
-        raw = request_json(f"{BASE}/flights?{params}", headers={"User-Agent": "anga360/1.0"}, timeout=10)
-    except urllib.error.HTTPError as e:
+        raw = request_json(f"{BASE}/flights", params=params, headers={"User-Agent": "anga360/1.0"}, timeout=10)
+    except HTTPError as e:
         print(f"Aviationstack answered HTTP {e.code}")
         raise UpstreamError(f"Aviationstack answered with an error ({e.code}).", 502) from e
     if not isinstance(raw, dict) or raw.get("error"):
@@ -107,7 +105,6 @@ def states(callsign):
     if cached is not None:
         return cached
     if not _take_request():
-        print("Aviationstack monthly cap reached, skipping")
         return []
     try:
         planes = [p for p in map(_shape, _fetch(callsign)) if p]

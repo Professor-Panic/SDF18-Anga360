@@ -3,11 +3,9 @@ import os
 import re
 import threading
 import time
-import urllib.error
-import urllib.parse
 
 from . import adsb_lol, aviationstack
-from .http_client import UpstreamError, request_json
+from .http_client import HTTPError, UpstreamError, request_json
 
 TOKEN_URL = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token"
 API_BASE = "https://opensky-network.org/api"
@@ -97,7 +95,7 @@ def _get_token(force=False):
     client_secret = os.getenv("OPENSKY_CLIENT_SECRET")
     if not (client_id and client_secret):
         if not _warned_anonymous:
-            print("OpenSky: no OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET set, using anonymous access (low limits).")
+            print("OpenSky: no api key provided.")
             _warned_anonymous = True
         return None
 
@@ -109,7 +107,7 @@ def _get_token(force=False):
                 TOKEN_URL,
                 data={"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret},
             )
-        except urllib.error.HTTPError as e:
+        except HTTPError as e:
             print(f"OpenSky token request failed with HTTP {e.code}")
             raise UpstreamError(
                 "OpenSky rejected this server's login. Check OPENSKY_CLIENT_ID and OPENSKY_CLIENT_SECRET.", 502
@@ -152,25 +150,24 @@ def _cache_put(key, value):
         _cache[key] = (now + CACHE_SECONDS, value)
 
 def _problem(e):
-    """Map an OpenSky HTTP error to the error we return to our caller."""
     print(f"OpenSky answered HTTP {e.code} for {e.url}")
     if e.code == 429:
         return UpstreamError("OpenSky's rate limit was reached. Try again in a few minutes.", 429)
     if e.code in (401, 403):
         return UpstreamError(
-            "OpenSky refused this server's request (bad credentials, or the host may be blocked).", 502
+            "OpenSky refused the request).", 502
         )
     return UpstreamError(f"OpenSky answered with an error ({e.code}).", 502)
 
 
 def _call(path, params):
-    url = API_BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    url = API_BASE + path
     for attempt in (1, 2):
         token = _get_token(force=attempt == 2)
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
-            return request_json(url, headers=headers)
-        except urllib.error.HTTPError as e:
+            return request_json(url, params=params or None, headers=headers)
+        except HTTPError as e:
             if e.code == 404:
                 return None
             if e.code == 401 and token and attempt == 1:
@@ -179,7 +176,7 @@ def _call(path, params):
     raise UpstreamError("OpenSky didn't accept the login.", 502)
 
 def _at(row, index):
-    """row[index], or None if the row is shorter."""
+    #row[index], or None if the row is shorter.
     return row[index] if len(row) > index else None
 
 
@@ -188,9 +185,11 @@ def _shape(kind, raw):
         return []
     if kind != "states":
         return raw
+
     states = raw.get("states") if isinstance(raw, dict) else None
-    return [
-        {
+    planes = []
+    for s in states or []:
+        planes.append({
             "icao24": _at(s, 0),
             "callsign": (_at(s, 1) or "").strip() or None,
             "originCountry": _at(s, 2),
@@ -201,9 +200,8 @@ def _shape(kind, raw):
             "velocity": _at(s, 9),
             "heading": _at(s, 10),
             "verticalRate": _at(s, 11),
-        }
-        for s in (states or [])
-    ]
+        })
+    return planes
 
 
 def query(kind, raw_params):
@@ -244,9 +242,6 @@ def query(kind, raw_params):
 
 
 def _try_adsb(callsign, params):
-    """Planes from adsb.lol, or None when OpenSky should answer instead: adsb.lol can't do this
-    search, it failed, or it found nothing for a callsign lookup (or for any search when
-    ADSB_FALLBACK_ON_EMPTY=1)."""
     try:
         planes = adsb_lol.states(callsign, params)
     except UpstreamError as e:

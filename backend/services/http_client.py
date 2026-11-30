@@ -1,9 +1,4 @@
-"""Tiny JSON-over-HTTP helper for the backend's calls to other services (standard library only)."""
-
-import json
-import urllib.error
-import urllib.parse
-import urllib.request
+import requests
 
 
 class UpstreamError(Exception):
@@ -14,19 +9,29 @@ class UpstreamError(Exception):
         self.status = status
 
 
-def request_json(url, *, data=None, headers=None, timeout=15):
-    """GET `url`, or POST `data` (a dict, sent as a form) when it is given, and parse the JSON reply.
-    HTTP error statuses (401, 404, 429...) are re-raised as urllib.error.HTTPError so the caller
-    can decide what each one means. Network failures and non-JSON replies become UpstreamError.
-    """
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
-    req = urllib.request.Request(url, data=body, headers=headers or {}, method="POST" if body else "GET")
+class HTTPError(Exception):
+    """The remote server answered with a 4xx/5xx status."""
+
+    def __init__(self, code, url):
+        super().__init__(f"HTTP {code}")
+        self.code = code
+        self.url = url.split("?")[0]
+
+
+def request_json(url, *, data=None, params=None, headers=None, timeout=15):
+    """GET `url`, or POST `data` (sent as a form) when given, and parse the JSON reply."""
+    """HTTP error statuses raise HTTPError so callers can decide what each means; network failures
+    and non-JSON replies raise UpstreamError."""
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
-            return json.loads(res.read().decode("utf-8"))
-    except urllib.error.HTTPError:
-        raise  # must come before URLError: HTTPError is a subclass of it
-    except (urllib.error.URLError, OSError) as e:  # DNS failure, refused, timed out, blocked...
-        raise UpstreamError("Couldn't reach the data provider. Try again in a moment.") from e
-    except ValueError as e:  # the body wasn't JSON
-        raise UpstreamError("The data provider sent back something we couldn't read.") from e
+        if data is not None:
+            res = requests.post(url, data=data, params=params, headers=headers, timeout=timeout)
+        else:
+            res = requests.get(url, params=params, headers=headers, timeout=timeout)
+    except requests.RequestException as e:
+        raise UpstreamError("Couldn't reach the server. Try again in a moment.") from e
+    if res.status_code >= 400:
+        raise HTTPError(res.status_code, res.url)
+    try:
+        return res.json()
+    except ValueError as e:
+        raise UpstreamError("Wrong data provided.") from e

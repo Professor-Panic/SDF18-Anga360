@@ -1,9 +1,8 @@
 import math
 import os
-import urllib.error
-import urllib.parse
+from requests.utils import quote
 
-from .http_client import UpstreamError, request_json
+from .http_client import HTTPError, UpstreamError, request_json
 
 BASE = "https://api.adsb.lol/v2"
 MAX_RADIUS_NM = 250
@@ -19,7 +18,7 @@ def _get(path):
         headers["x-api-key"] = key
     try:
         return request_json(BASE + path, headers=headers, timeout=10)
-    except urllib.error.HTTPError as e:
+    except HTTPError as e:
         if e.code == 404:
             return {}
         print(f"adsb.lol answered HTTP {e.code} for {e.url}")
@@ -65,7 +64,7 @@ def states(callsign=None, params=None):
 
     box = None
     if callsign:
-        path = f"/callsign/{urllib.parse.quote(callsign)}"
+        path = f"/callsign/{quote(callsign)}"
     elif "icao24" in params:
         path = f"/hex/{params['icao24']}"
     elif {"lamin", "lomin", "lamax", "lomax"} <= params.keys():

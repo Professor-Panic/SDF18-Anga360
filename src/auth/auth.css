@@ -155,7 +155,13 @@
   font-weight: 600;
   color: var(--text-soft);
 }
-
+.auth-footer {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
 .auth-input {
   width: 100%;
   box-sizing: border-box;

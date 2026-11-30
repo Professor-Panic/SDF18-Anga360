@@ -16,7 +16,7 @@ options as "return_flights"; the frontend pairs one with each outbound so a card
 """
 import traceback
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote
+from requests.utils import quote
 
 from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query, get_flights
 

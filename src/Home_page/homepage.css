@@ -3,22 +3,10 @@
    Colors, radii and fonts come from src/styles/tokens.css
 ===================================================== */
 
-html,
-body,
-#root {
-    margin: 0;
-    width: 100%;
-    min-height: 100%;
-}
+html, body, #root { margin: 0; width: 100%; min-height: 100%; }
+* { box-sizing: border-box; }
 
-* {
-    box-sizing: border-box;
-}
-
-.class-homepage {
-    display: flex;
-    flex-direction: column;
-}
+.class-homepage { display: flex; flex-direction: column; }
 
 /* ---------- Hero ---------- */
 .class-homepage-middle-area {
@@ -76,15 +64,7 @@ body,
     z-index: -1;
     overflow: visible;
 }
-
-.hero-globe {
-    fill: none;
-    stroke: #9db2e0;
-    stroke-width: 1;
-    opacity: .28;
-    vector-effect: non-scaling-stroke;
-}
-
+.hero-globe { fill: none; stroke: #9db2e0; stroke-width: 1; opacity: .28; vector-effect: non-scaling-stroke; }
 .hero-arc {
     fill: none;
     stroke: url(#routeFade);
@@ -93,83 +73,22 @@ body,
     stroke-dasharray: 6 8;
     opacity: .9;
 }
-
-.hero-pins circle {
-    fill: var(--sky-200);
-}
-
-.hero-origin {
-    fill: var(--sun-500);
-}
-
-.hero-origin-pulse {
-    fill: var(--sun-500);
-    opacity: .3;
-    transform-origin: 120px 262px;
-}
-
-.hero-label {
-    fill: #dbe6ff;
-    font: 600 12px var(--font-body);
-    letter-spacing: .14em;
-}
+.hero-pins circle { fill: var(--sky-200); }
+.hero-origin { fill: var(--sun-500); }
+.hero-origin-pulse { fill: var(--sun-500); opacity: .3; transform-origin: 120px 262px; }
+.hero-label { fill: #dbe6ff; font: 600 12px var(--font-body); letter-spacing: .14em; }
 
 /* the one orchestrated moment: arcs draw in once on load */
 @media (prefers-reduced-motion: no-preference) {
-    .hero-arc {
-        animation: arc-in 1.6s ease-out both;
-    }
-
-    .hero-arc-2 {
-        animation-delay: .25s;
-    }
-
-    .hero-arc-3 {
-        animation-delay: .5s;
-    }
-
-    .hero-pins circle {
-        animation: pin-in .5s ease-out 1.4s both;
-    }
-
-    .hero-origin-pulse {
-        animation: pulse 2.6s ease-out infinite;
-    }
+    .hero-arc { animation: arc-in 1.6s ease-out both; }
+    .hero-arc-2 { animation-delay: .25s; }
+    .hero-arc-3 { animation-delay: .5s; }
+    .hero-pins circle { animation: pin-in .5s ease-out 1.4s both; }
+    .hero-origin-pulse { animation: pulse 2.6s ease-out infinite; }
 }
-
-@keyframes arc-in {
-    from {
-        stroke-dasharray: 0 800;
-        opacity: 0;
-    }
-
-    to {
-        stroke-dasharray: 6 8;
-        opacity: .9;
-    }
-}
-
-@keyframes pin-in {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes pulse {
-    from {
-        transform: scale(1);
-        opacity: .45;
-    }
-
-    to {
-        transform: scale(2.6);
-        opacity: 0;
-    }
-}
+@keyframes arc-in { from { stroke-dasharray: 0 800; opacity: 0; } to { stroke-dasharray: 6 8; opacity: .9; } }
+@keyframes pin-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { from { transform: scale(1); opacity: .45; } to { transform: scale(2.6); opacity: 0; } }
 
 /* ---------- Search card ---------- */
 .homepage-search-card {
@@ -194,10 +113,7 @@ body,
     width: 100%;
 }
 
-.homepage-filter-card {
-    width: 100%;
-    min-width: 0;
-}
+.homepage-filter-card { width: 100%; min-width: 0; }
 
 .homepage-filter-card-title {
     font-size: 13px;
@@ -217,11 +133,7 @@ body,
     padding: 0 14px;
     transition: border-color .18s, background-color .18s, box-shadow .18s;
 }
-
-.homepage-filter-input-container:hover {
-    border-color: var(--sky-200);
-}
-
+.homepage-filter-input-container:hover { border-color: var(--sky-200); }
 .homepage-filter-input-container:focus-within {
     background-color: #fff;
     border-color: var(--sky-600);
@@ -240,11 +152,7 @@ body,
     font-weight: 500;
     min-width: 0;
 }
-
-.homepage-filter-card-input::placeholder {
-    color: #8b96b3;
-    font-weight: 400;
-}
+.homepage-filter-card-input::placeholder { color: #8b96b3; font-weight: 400; }
 
 /* the one warm button on the page */
 .homepage-search-button {
@@ -262,16 +170,12 @@ body,
     box-shadow: 0 10px 22px -12px rgba(245, 158, 11, 1);
     transition: background-color .18s, transform .18s, box-shadow .18s;
 }
-
 .homepage-search-button:hover {
     background-color: var(--sun-400);
     transform: translateY(-1px);
     box-shadow: 0 14px 26px -12px rgba(245, 158, 11, 1);
 }
-
-.homepage-search-button:active {
-    transform: translateY(1px);
-}
+.homepage-search-button:active { transform: translateY(1px); }
 
 .homepage-filter-clear {
     border: none;
@@ -282,10 +186,7 @@ body,
     cursor: pointer;
     padding: 0 0 0 6px;
 }
-
-.homepage-filter-clear:hover {
-    color: var(--night-800);
-}
+.homepage-filter-clear:hover { color: var(--night-800); }
 
 .homepage-search-error {
     color: var(--danger);
@@ -319,13 +220,11 @@ body,
     width: 100%;
     position: relative;
 }
-
 /* the steps are a real sequence, so a dashed flight path links them */
 .homepage-working-cards::before {
     content: "";
     position: absolute;
-    left: 8%;
-    right: 8%;
+    left: 8%; right: 8%;
     top: 49px;
     border-top: 2px dashed var(--sky-200);
     z-index: 0;
@@ -341,12 +240,7 @@ body,
     box-shadow: var(--shadow-rest);
 }
 
-.homepage-working-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-}
+.homepage-working-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 
 .homepage-working-card-icon {
     display: grid;
@@ -357,25 +251,13 @@ body,
     background: var(--night-800);
     box-shadow: 0 0 0 6px var(--paper);
 }
-
 .homepage-working-card-icon svg {
-    width: 24px;
-    height: 24px;
-    fill: none;
-    stroke: #fff;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    width: 24px; height: 24px;
+    fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-
 /* the final step is the point of the whole flow, so it gets the sun */
-.homepage-working-card:last-child .homepage-working-card-icon {
-    background: var(--sun-500);
-}
-
-.homepage-working-card:last-child .homepage-working-card-icon svg {
-    stroke: var(--night-900);
-}
+.homepage-working-card:last-child .homepage-working-card-icon { background: var(--sun-500); }
+.homepage-working-card:last-child .homepage-working-card-icon svg { stroke: var(--night-900); }
 
 .homepage-working-card-number {
     margin: 0;
@@ -402,110 +284,21 @@ body,
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-    .homepage-search-filters {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .homepage-search-button {
-        grid-column: 1 / -1;
-    }
-
-    .hero-routes {
-        opacity: .55;
-    }
+    .homepage-search-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .homepage-search-button { grid-column: 1 / -1; }
+    .hero-routes { opacity: .55; }
 }
 
 @media (max-width: 900px) {
-    .homepage-working-cards {
-        grid-template-columns: 1fr;
-    }
-
-    .homepage-working-cards::before {
-        display: none;
-    }
-
-    .hero-routes {
-        display: none;
-    }
+    .homepage-working-cards { grid-template-columns: 1fr; }
+    .homepage-working-cards::before { display: none; }
+    .hero-routes { display: none; }
 }
 
-/* ---------- Phones ---------- */
 @media (max-width: 600px) {
-    .class-homepage-middle-area {
-        padding: 40px 16px 0;
-    }
-
-    .homepage-hero-content {
-        font-size: 30px;
-        line-height: 1.1;
-        margin-bottom: 14px;
-    }
-
-    .homepage-hero-explanation {
-        font-size: 15px;
-        line-height: 1.55;
-        margin-bottom: 28px;
-    }
-
-    .homepage-search-card {
-        padding: 16px;
-        border-radius: 22px;
-        gap: 12px;
-    }
-
-    .homepage-search-filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    /* From and To share a row, Departure and Return share a row,
-       Cabin class takes the full width so no empty gap is left */
-    .homepage-filter-card:nth-child(5) {
-        grid-column: 1 / -1;
-    }
-
-    .homepage-filter-card-title {
-        margin-bottom: 6px;
-    }
-
-    .homepage-filter-input-container {
-        padding: 0 12px;
-    }
-
-    /* 16px text stops iPhones zooming in when a field is tapped */
-    .homepage-filter-card-input {
-        font-size: 16px;
-    }
-
-    .homepage-search-button {
-        width: 100%;
-    }
-
-    .class-homepage-workings {
-        padding: 100px 16px 16px;
-        gap: 20px;
-    }
-
-    .homepage-workings-title {
-        font-size: 24px;
-    }
-
-    .homepage-working-card {
-        padding: 18px;
-    }
-
-    .homepage-working-card-title {
-        font-size: 20px;
-    }
-
-    .homepage-working-card-explanation {
-        font-size: 14px;
-    }
-}
-
-/* very small phones: every field gets its own row */
-@media (max-width: 360px) {
-    .homepage-search-filters {
-        grid-template-columns: 1fr;
-    }
+    .class-homepage-middle-area { padding: 48px 20px 0; }
+    .homepage-hero-explanation { font-size: 16px; margin-bottom: 40px; }
+    .homepage-search-card { padding: 20px; border-radius: 22px; }
+    .homepage-search-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .class-homepage-workings { padding: 100px 20px 16px; }
 }
