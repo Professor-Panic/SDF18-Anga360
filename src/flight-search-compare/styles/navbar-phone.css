@@ -1,0 +1,89 @@
+/* Phone layout: logo and account buttons on top, links in a flat bottom bar */
+@media (max-width: 640px) {
+
+  /* Top bar: logo on the left, greeting and Log out on the right */
+  header.navbar {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 8px !important;
+    padding: 8px 16px !important;
+  }
+
+  header.navbar .brand-logo {
+    height: 40px !important;
+    max-width: 130px !important;
+  }
+
+  header.navbar .navbar-right {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  header.navbar .navbar-greeting {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  header.navbar .navbar-right .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  /* Bottom bar: rendered into document.body, so no parent can trap it */
+  body .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: black;
+    border-top: 1px solid rgba(128, 128, 128, 0.35);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Flatten the pill that anga360.css and theme.css add to .nav-links */
+  body .bottom-bar .nav-links {
+    display: flex !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body .bottom-bar .nav-item {
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 2px !important;
+    font-size: 12px;
+    line-height: 1.2;
+    color: gainsboro !important;
+    text-decoration: none;
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 3px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body .bottom-bar .nav-item.active {
+    color: white !important;
+    font-weight: 700;
+    background: transparent !important;
+    border-top: 3px solid royalblue !important;
+  }
+
+  /* Leave room for the bar, painted in the footer's own colour */
+  body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    background: midnightblue;
+  }
+}
