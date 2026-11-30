@@ -6,7 +6,7 @@ import time
 import urllib.error
 import urllib.parse
 
-from . import adsb_lol
+from . import adsb_lol, aviationstack
 from .http_client import UpstreamError, request_json
 
 TOKEN_URL = "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token"
@@ -14,7 +14,7 @@ API_BASE = "https://opensky-network.org/api"
 
 def _number(low, high):
     def check(value):
-        number = float(value)  # "nan"/"inf" fail the range test below
+        number = float(value)
         if not low <= number <= high:
             raise ValueError
         return number
@@ -24,24 +24,24 @@ def _number(low, high):
 
 def _whole(value):
     number = int(value)
-    if not 0 <= number <= 4_102_444_800:  # unix seconds, up to the year 2100
+    if not 0 <= number <= 4_102_444_800:
         raise ValueError
     return number
 
 
-def _icao24(value):  # an aircraft's 24-bit address, 6 hex characters
+def _icao24(value):
     if not re.fullmatch(r"[0-9a-fA-F]{6}", value):
         raise ValueError
     return value.lower()
 
 
-def _airport(value):  # ICAO airport code, e.g. HKJK (not the 3-letter IATA one)
+def _airport(value):
     if not re.fullmatch(r"[A-Za-z]{4}", value):
         raise ValueError
     return value.upper()
 
 
-def _callsign(value):  # e.g. KQA100 or BAW65 (OpenSky and adsb.lol both use these)
+def _callsign(value):
     value = value.strip().upper()
     if not re.fullmatch(r"[A-Z0-9]{3,8}", value):
         raise ValueError
@@ -51,12 +51,9 @@ def _callsign(value):  # e.g. KQA100 or BAW65 (OpenSky and adsb.lol both use the
 _LAT, _LON = _number(-90, 90), _number(-180, 180)
 _FLIGHT_WINDOW = {"begin": _whole, "end": _whole}
 
-# kind -> (OpenSky path, {allowed parameter: checker}, parameters that must be present)
 ENDPOINTS = {
     "states": (
         "/states/all",
-        # "callsign" is not an OpenSky option: adsb.lol looks the flight up by it directly, and
-        # on the OpenSky fallback we filter the results by it ourselves (see query())
         {"lamin": _LAT, "lomin": _LON, "lamax": _LAT, "lomax": _LON, "icao24": _icao24, "time": _whole,
          "callsign": _callsign},
         set(),
@@ -71,7 +68,7 @@ _BOX = {"lamin", "lomin", "lamax", "lomax"}
 
 
 def _clean(kind, raw):
-    """Check the query-string values for `kind`; returns them converted, or raises a 400."""
+    """Validate and convert the query-string values for `kind`, or raise a 400."""
     _path, allowed, required = ENDPOINTS[kind]
     clean = {}
     for name, value in raw.items():
@@ -88,8 +85,6 @@ def _clean(kind, raw):
         raise UpstreamError("A search area needs all four of lamin, lomin, lamax, lomax.", 400)
     return clean
 
-
-# ---------- OAuth token (valid 30 minutes; one is shared by every request) ----------
 
 _token = {"value": None, "expires": 0.0}
 _token_lock = threading.Lock()
@@ -127,11 +122,9 @@ def _get_token(force=False):
         except (TypeError, ValueError):
             lifetime = 1800
         _token["value"] = token
-        _token["expires"] = time.time() + max(60, lifetime - 60)  # refresh a minute early
+        _token["expires"] = time.time() + max(60, lifetime - 60)
         return token
 
-
-# ---------- short-lived response cache ----------
 
 CACHE_SECONDS = 30
 MAX_CACHE_ENTRIES = 300
@@ -154,12 +147,12 @@ def _cache_put(key, value):
         if len(_cache) >= MAX_CACHE_ENTRIES:
             for stale in [k for k, (expires, _v) in _cache.items() if expires <= now]:
                 del _cache[stale]
-            while len(_cache) >= MAX_CACHE_ENTRIES:  # still full: drop the oldest
+            while len(_cache) >= MAX_CACHE_ENTRIES:
                 _cache.pop(next(iter(_cache)))
         _cache[key] = (now + CACHE_SECONDS, value)
 
 def _problem(e):
-    """Turn one of OpenSky's HTTP errors into the error we answer our own caller with."""
+    """Map an OpenSky HTTP error to the error we return to our caller."""
     print(f"OpenSky answered HTTP {e.code} for {e.url}")
     if e.code == 429:
         return UpstreamError("OpenSky's rate limit was reached. Try again in a few minutes.", 429)
@@ -178,15 +171,15 @@ def _call(path, params):
         try:
             return request_json(url, headers=headers)
         except urllib.error.HTTPError as e:
-            if e.code == 404:  # OpenSky's way of saying "nothing matches"
+            if e.code == 404:
                 return None
             if e.code == 401 and token and attempt == 1:
-                continue  # the token may have been revoked early: fetch a fresh one and retry once
+                continue
             raise _problem(e) from e
     raise UpstreamError("OpenSky didn't accept the login.", 502)
 
 def _at(row, index):
-    """row[index], or None when OpenSky sent a shorter row than we expected."""
+    """row[index], or None if the row is shorter."""
     return row[index] if len(row) > index else None
 
 
@@ -203,10 +196,10 @@ def _shape(kind, raw):
             "originCountry": _at(s, 2),
             "longitude": _at(s, 5),
             "latitude": _at(s, 6),
-            "altitude": _at(s, 7),  # metres
+            "altitude": _at(s, 7),
             "onGround": _at(s, 8),
-            "velocity": _at(s, 9),  # m/s
-            "heading": _at(s, 10),  # degrees clockwise from north
+            "velocity": _at(s, 9),
+            "heading": _at(s, 10),
             "verticalRate": _at(s, 11),
         }
         for s in (states or [])
@@ -223,32 +216,42 @@ def query(kind, raw_params):
     if cached is not None:
         return cached
 
-    callsign = params.pop("callsign", None)  # never sent to OpenSky, it has no such option
+    callsign = params.pop("callsign", None)
 
     result = None
+    error = None
     if kind == "states":
-        result = _try_adsb(callsign, params)  # first choice; None means "ask OpenSky instead"
+        result = _try_adsb(callsign, params)
 
     if result is None:
-        # fallback: the original OpenSky code path
-        result = _shape(kind, _call(ENDPOINTS[kind][0], params))
-        if callsign:
-            result = [p for p in result if p["callsign"] == callsign]
+        try:
+            result = _shape(kind, _call(ENDPOINTS[kind][0], params))
+            if callsign:
+                result = [p for p in result if p["callsign"] == callsign]
+        except UpstreamError as e:
+            if not callsign:
+                raise
+            result, error = [], e
+
+    if kind == "states" and callsign and not result and "time" not in params:
+        result = aviationstack.states(callsign)
+
+    if not result and error:
+        raise error
 
     _cache_put(key, result)
     return result
 
 
 def _try_adsb(callsign, params):
-    """Ask adsb.lol first. Returns the planes, or None when OpenSky should answer instead:
-    adsb.lol can't do this kind of search, it failed, or (only if ADSB_FALLBACK_ON_EMPTY=1)
-    it found nothing. By default "nothing found" is accepted as the answer, so an idle flight
-    doesn't send a slow OpenSky request every time the page polls."""
+    """Planes from adsb.lol, or None when OpenSky should answer instead: adsb.lol can't do this
+    search, it failed, or it found nothing for a callsign lookup (or for any search when
+    ADSB_FALLBACK_ON_EMPTY=1)."""
     try:
         planes = adsb_lol.states(callsign, params)
     except UpstreamError as e:
         print(f"adsb.lol failed ({e.message}), falling back to OpenSky")
         return None
-    if planes == [] and os.getenv("ADSB_FALLBACK_ON_EMPTY") == "1":
+    if planes == [] and (callsign or os.getenv("ADSB_FALLBACK_ON_EMPTY") == "1"):
         return None
     return planes

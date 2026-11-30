@@ -190,7 +190,7 @@ export default function FlightMap({ trip, tracking, onSetFlightHidden }) {
     });
   }
 
-  if (!TOKEN) return <Notice>Can't access cesium at the moment.</Notice>;
+  if (!TOKEN) return <Notice>Can't access the map at the moment at the moment.</Notice>;
 
   // Numbers shown under the globe.
   const km = live && to ? Math.round(distanceKm(live.lat, live.lon, to.lat, to.lon)) : null;

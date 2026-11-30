@@ -1,5 +1,3 @@
-
-
 import math
 import os
 import urllib.error
@@ -8,10 +6,10 @@ import urllib.parse
 from .http_client import UpstreamError, request_json
 
 BASE = "https://api.adsb.lol/v2"
-MAX_RADIUS_NM = 250  # the point/radius search refuses anything larger
+MAX_RADIUS_NM = 250
 FEET_TO_M = 0.3048
 KNOTS_TO_MS = 0.514444
-FPM_TO_MS = 0.00508  # feet per minute -> metres per second
+FPM_TO_MS = 0.00508
 
 
 def _get(path):
@@ -22,7 +20,7 @@ def _get(path):
     try:
         return request_json(BASE + path, headers=headers, timeout=10)
     except urllib.error.HTTPError as e:
-        if e.code == 404:  # "nothing matches"
+        if e.code == 404:
             return {}
         print(f"adsb.lol answered HTTP {e.code} for {e.url}")
         raise UpstreamError(f"adsb.lol answered with an error ({e.code}).", 429 if e.code == 429 else 502) from e
@@ -30,7 +28,7 @@ def _get(path):
 
 def _shape(ac):
     altitude_ft = ac.get("alt_baro")
-    on_ground = altitude_ft == "ground"  # adsb.lol sends the word instead of a number
+    on_ground = altitude_ft == "ground"
     if on_ground:
         altitude_m = 0
     elif isinstance(altitude_ft, (int, float)):
@@ -41,7 +39,7 @@ def _shape(ac):
     return {
         "icao24": (ac.get("hex") or "").lower() or None,
         "callsign": (ac.get("flight") or "").strip().upper() or None,
-        "originCountry": None,  # adsb.lol doesn't say
+        "originCountry": None,
         "longitude": ac.get("lon"),
         "latitude": ac.get("lat"),
         "altitude": altitude_m,
@@ -59,14 +57,10 @@ def _nautical_miles(lat1, lon1, lat2, lon2):
 
 
 def states(callsign=None, params=None):
-    """Live aircraft, in OpenSky's "states" shape.
-
-    Returns None when adsb.lol can't answer THIS kind of question (so the caller should go to
-    OpenSky): a whole-world search, a box wider than 250 nm, or a historical `time`.
-    Raises UpstreamError when adsb.lol itself fails.
-    """
+    """Live aircraft in OpenSky's "states" shape, or None when adsb.lol can't answer this
+    kind of query (no filter, box over 250 nm, historical time). Raises UpstreamError on failure."""
     params = params or {}
-    if "time" in params:  # adsb.lol is live only
+    if "time" in params:
         return None
 
     box = None
@@ -83,12 +77,12 @@ def states(callsign=None, params=None):
             return None
         path = f"/point/{lat:.4f}/{lon:.4f}/{max(radius, 1)}"
     else:
-        return None  # no filter at all = the whole world, which only OpenSky offers
+        return None
 
     raw = _get(path)
     planes = [_shape(ac) for ac in (raw.get("ac") or [])] if isinstance(raw, dict) else []
 
-    if box:  # the search area is a circle around the box, so cut it back to the box
+    if box:
         planes = [
             p for p in planes
             if p["latitude"] is not None and p["longitude"] is not None
